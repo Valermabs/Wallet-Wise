@@ -68,7 +68,7 @@ export default function Transactions() {
                         "font-bold font-mono",
                         t.type === 'income' ? "text-green-600" : "text-foreground"
                       )}>
-                        {t.type === 'income' ? '+' : '-'}${t.amount.toFixed(2)}
+                        {t.type === 'income' ? '+' : '-'}₱{t.amount.toFixed(2)}
                       </span>
                       
                       <Button

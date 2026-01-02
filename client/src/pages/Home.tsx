@@ -24,7 +24,7 @@ export default function Home() {
         <div>
           <h2 className="text-muted-foreground text-sm font-medium">Total Balance</h2>
           <h1 className="text-4xl font-display font-bold text-foreground mt-1">
-            ${stats?.balance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? "0.00"}
+            ₱{stats?.balance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? "0.00"}
           </h1>
         </div>
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -46,7 +46,7 @@ export default function Home() {
             <span className="text-xs font-medium text-muted-foreground">Income</span>
           </div>
           <p className="text-xl font-bold font-display text-green-600 dark:text-green-400">
-            +${stats?.income?.toLocaleString() ?? "0"}
+            +₱{stats?.income?.toLocaleString() ?? "0"}
           </p>
         </motion.div>
 
@@ -63,7 +63,7 @@ export default function Home() {
             <span className="text-xs font-medium text-muted-foreground">Expenses</span>
           </div>
           <p className="text-xl font-bold font-display text-rose-600 dark:text-rose-400">
-            -${stats?.expense?.toLocaleString() ?? "0"}
+            -₱{stats?.expense?.toLocaleString() ?? "0"}
           </p>
         </motion.div>
       </div>
@@ -96,7 +96,7 @@ export default function Home() {
                 </Pie>
                 <Tooltip 
                   contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: number) => `$${value.toLocaleString()}`}
+                  formatter={(value: number) => `₱${value.toLocaleString()}`}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -148,7 +148,7 @@ export default function Home() {
                 "font-bold font-mono",
                 t.type === 'income' ? "text-green-600" : "text-foreground"
               )}>
-                {t.type === 'income' ? '+' : '-'}${t.amount.toFixed(2)}
+                {t.type === 'income' ? '+' : '-'}₱{t.amount.toFixed(2)}
               </span>
             </motion.div>
           ))}

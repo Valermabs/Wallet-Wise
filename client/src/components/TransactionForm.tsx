@@ -103,7 +103,7 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
                     <FormLabel>Amount</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-muted-foreground">$</span>
+                        <span className="absolute left-3 top-2.5 text-muted-foreground">₱</span>
                         <Input className="pl-7 rounded-xl" type="number" step="0.01" placeholder="0.00" {...field} />
                       </div>
                     </FormControl>

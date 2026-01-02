@@ -72,7 +72,7 @@ export default function Budgets() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Limit Amount ($)</Label>
+                <Label>Limit Amount (₱)</Label>
                 <Input 
                   type="number"
                   placeholder="500.00" 
@@ -122,7 +122,7 @@ export default function Budgets() {
                     <p className="text-xs text-muted-foreground capitalize">{budget.period} Limit</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono font-bold text-lg">${budget.spent.toFixed(0)} <span className="text-muted-foreground text-sm font-sans font-normal">/ ${budget.limit}</span></p>
+                    <p className="font-mono font-bold text-lg">₱{budget.spent.toFixed(0)} <span className="text-muted-foreground text-sm font-sans font-normal">/ ₱{budget.limit}</span></p>
                     {isOverBudget && (
                       <div className="flex items-center gap-1 text-xs text-destructive mt-1 justify-end">
                         <AlertCircle className="w-3 h-3" />

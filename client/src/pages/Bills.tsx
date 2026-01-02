@@ -71,7 +71,7 @@ export default function Bills() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Amount Due ($)</Label>
+                <Label>Amount Due (₱)</Label>
                 <Input 
                   type="number"
                   placeholder="0.00" 
@@ -140,7 +140,7 @@ export default function Bills() {
                   </div>
                   
                   <div className="text-right">
-                    <p className="font-mono font-bold">${bill.amount.toFixed(2)}</p>
+                    <p className="font-mono font-bold">₱{bill.amount.toFixed(2)}</p>
                   </div>
                 </div>
 
