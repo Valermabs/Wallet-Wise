@@ -62,7 +62,8 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
       if (values.type === "expense" && bills) {
         const matchingBill = bills.find(b => 
           !b.isPaid && 
-          b.title.toLowerCase().includes(values.category.toLowerCase()) &&
+          (b.title.toLowerCase().includes(values.category.toLowerCase()) || 
+           values.category.toLowerCase().includes(b.title.toLowerCase())) &&
           Math.abs(b.amount - amount) < 0.01
         );
         
@@ -147,8 +148,12 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
                       </SelectTrigger>
                     </FormControl>
                   <SelectContent>
-                    {watchType === "expense" && budgets && budgets.length > 0 ? (
-                      [...new Set([...CATEGORIES.expense, ...budgets.map(b => b.category)])].map((cat) => (
+                    {watchType === "expense" ? (
+                      [...new Set([
+                        ...CATEGORIES.expense, 
+                        ...(budgets?.map(b => b.category) || []),
+                        ...(bills?.map(b => b.title) || [])
+                      ])].map((cat) => (
                         <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                       ))
                     ) : (
