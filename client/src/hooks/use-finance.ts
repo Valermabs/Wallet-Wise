@@ -44,7 +44,12 @@ export function useMonthlyStats(date: Date = new Date()) {
       .filter(t => t.type === 'savings')
       .reduce((acc, t) => acc + Number(t.amount), 0);
 
-    return { income, expense, savings, balance: income - expense - savings };
+    return { 
+      income: Number(income.toFixed(2)), 
+      expense: Number(expense.toFixed(2)), 
+      savings: Number(savings.toFixed(2)), 
+      balance: Number((income - expense - savings).toFixed(2)) 
+    };
   }, [date]);
 }
 
@@ -86,7 +91,7 @@ export function useBudgetProgress() {
         .filter(t => t.type === 'expense' && t.category.toLowerCase() === budget.category.toLowerCase())
         .toArray();
         
-      const totalSpent = spent.reduce((acc, t) => acc + Number(t.amount), 0);
+      const totalSpent = Number(spent.reduce((acc, t) => acc + Number(t.amount), 0).toFixed(2));
       
       return {
         ...budget,

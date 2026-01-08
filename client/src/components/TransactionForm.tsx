@@ -126,7 +126,7 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
                     <FormControl>
                       <div className="relative">
                         <span className="absolute left-3 top-2.5 text-muted-foreground">₱</span>
-                        <Input className="pl-7 rounded-xl" type="number" step="0.01" placeholder="0.00" {...field} />
+                        <Input className="pl-7 rounded-xl" type="number" step="any" placeholder="0.00" {...field} />
                       </div>
                     </FormControl>
                     <FormMessage />
@@ -149,11 +149,11 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
                     </FormControl>
                   <SelectContent>
                     {watchType === "expense" ? (
-                      [...new Set([
+                      Array.from(new Set([
                         ...CATEGORIES.expense, 
                         ...(budgets?.map(b => b.category) || []),
                         ...(bills?.map(b => b.title) || [])
-                      ])].map((cat) => (
+                      ])).map((cat) => (
                         <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                       ))
                     ) : (
