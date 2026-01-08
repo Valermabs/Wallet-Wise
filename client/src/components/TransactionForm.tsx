@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { addTransaction, useBills, toggleBillPaid } from "@/hooks/use-finance";
+import { addTransaction, useBills, toggleBillPaid, useBudgets } from "@/hooks/use-finance";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 
@@ -31,6 +31,7 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
   const [open, setOpen] = useState(defaultOpen);
   const { toast } = useToast();
   const bills = useBills();
+  const budgets = useBudgets();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -145,11 +146,17 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
-                      {CATEGORIES[watchType as keyof typeof CATEGORIES].map((cat) => (
+                  <SelectContent>
+                    {watchType === "expense" && budgets && budgets.length > 0 ? (
+                      [...new Set([...CATEGORIES.expense, ...budgets.map(b => b.category)])].map((cat) => (
                         <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                      ))}
-                    </SelectContent>
+                      ))
+                    ) : (
+                      CATEGORIES[watchType as keyof typeof CATEGORIES].map((cat) => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
