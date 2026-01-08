@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMonthlyStats, useTransactions } from "@/hooks/use-finance";
-import { format } from "date-fns";
-import { Plus, TrendingDown, TrendingUp, Wallet, ArrowRight } from "lucide-react";
+import { format, addMonths, subMonths } from "date-fns";
+import { Plus, TrendingDown, TrendingUp, Wallet, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
@@ -9,7 +10,8 @@ import { TransactionForm } from "@/components/TransactionForm";
 import { clsx } from "clsx";
 
 export default function Home() {
-  const stats = useMonthlyStats();
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const stats = useMonthlyStats(currentDate);
   const transactions = useTransactions({ limit: 5 });
 
   const chartData = [
@@ -18,17 +20,32 @@ export default function Home() {
     { name: 'Savings', value: stats?.savings || 0, color: 'hsl(45 93% 47%)' },
   ].filter(d => d.value > 0);
 
+  const nextMonth = () => setCurrentDate(prev => addMonths(prev, 1));
+  const prevMonth = () => setCurrentDate(prev => subMonths(prev, 1));
+
   return (
     <div className="pb-24 pt-8 px-4 max-w-lg mx-auto min-h-screen bg-background">
-      <header className="mb-8 flex justify-between items-center">
+      <header className="mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={prevMonth}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <h2 className="text-lg font-bold font-display">{format(currentDate, 'MMMM yyyy')}</h2>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={nextMonth}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <Wallet className="w-5 h-5 text-primary" />
+          </div>
+        </div>
+        
         <div>
-          <h2 className="text-muted-foreground text-sm font-medium">Total Balance</h2>
+          <h2 className="text-muted-foreground text-sm font-medium">Monthly Balance</h2>
           <h1 className="text-4xl font-display font-bold text-foreground mt-1">
             ₱{stats?.balance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? "0.00"}
           </h1>
-        </div>
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <Wallet className="w-5 h-5 text-primary" />
         </div>
       </header>
 

@@ -24,6 +24,7 @@ export function useTransactions(options?: { limit?: number; date?: Date }) {
 
 export function useMonthlyStats(date: Date = new Date()) {
   return useLiveQuery(async () => {
+    // We want to calculate stats for the specific month of the provided date
     const start = startOfMonth(date);
     const end = endOfMonth(date);
     
@@ -44,13 +45,16 @@ export function useMonthlyStats(date: Date = new Date()) {
       .filter(t => t.type === 'savings')
       .reduce((acc, t) => acc + Number(t.amount), 0);
 
+    // For balance, we should probably consider all transactions up to the end of this month
+    // but the request is specifically about "other month for advance payment"
+    // so we'll stick to monthly stats for now.
     return { 
       income: Number(income.toFixed(2)), 
       expense: Number(expense.toFixed(2)), 
       savings: Number(savings.toFixed(2)), 
       balance: Number((income - expense - savings).toFixed(2)) 
     };
-  }, [date]);
+  }, [date.getMonth(), date.getFullYear()]);
 }
 
 export async function addTransaction(transaction: Omit<Transaction, 'id'>) {
