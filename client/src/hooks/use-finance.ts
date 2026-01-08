@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type Transaction, type Budget, type Bill } from "@/lib/db";
-import { startOfMonth, endOfMonth, isSameDay, startOfWeek, endOfWeek } from "date-fns";
+import { startOfMonth, endOfMonth, isSameDay, startOfWeek, endOfWeek, isWithinInterval } from "date-fns";
 
 // === Transactions ===
 export function useTransactions(options?: { limit?: number; date?: Date }) {
@@ -83,7 +83,7 @@ export function useBudgetProgress() {
       const spent = await db.transactions
         .where('date')
         .between(start, end, true, true)
-        .filter(t => t.type === 'expense' && t.category === budget.category)
+        .filter(t => t.type === 'expense' && t.category.toLowerCase() === budget.category.toLowerCase())
         .toArray();
         
       const totalSpent = spent.reduce((acc, t) => acc + Number(t.amount), 0);

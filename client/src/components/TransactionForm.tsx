@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { addTransaction } from "@/hooks/use-finance";
+import { addTransaction, useBills, toggleBillPaid } from "@/hooks/use-finance";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 
 const formSchema = z.object({
   amount: z.string().min(1, "Amount is required"),
@@ -29,6 +30,7 @@ const CATEGORIES = {
 export function TransactionForm({ children, defaultOpen = false }: { children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const { toast } = useToast();
+  const bills = useBills();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,18 +47,36 @@ export function TransactionForm({ children, defaultOpen = false }: { children: R
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await addTransaction({
-        amount: parseFloat(values.amount),
+      const amount = parseFloat(values.amount);
+      const transactionId = await addTransaction({
+        amount,
         type: values.type,
         category: values.category,
         description: values.description,
         date: new Date(values.date),
         isRecurring: false,
       });
+
+      // Automatically mark matching unpaid bills as paid
+      if (values.type === "expense" && bills) {
+        const matchingBill = bills.find(b => 
+          !b.isPaid && 
+          b.title.toLowerCase().includes(values.category.toLowerCase()) &&
+          Math.abs(b.amount - amount) < 0.01
+        );
+        
+        if (matchingBill) {
+          await toggleBillPaid(matchingBill.id!, true);
+          toast({ title: "Bill Paid", description: `Automatically marked "${matchingBill.title}" as paid.` });
+        }
+      }
       
       toast({ title: "Transaction added", description: "Your record has been saved locally." });
       setOpen(false);
       form.reset();
+      
+      // Invalidate queries to refresh budget/bill views
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
     } catch (error) {
       toast({ title: "Error", description: "Failed to save transaction.", variant: "destructive" });
     }
